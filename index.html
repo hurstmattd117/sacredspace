@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sacred Space — Bible & Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --cream: #F5F0E8;
+    --parchment: #EDE6D6;
+    --warm-white: #FAF7F2;
+    --gold: #B8965A;
+    --gold-light: #D4AE78;
+    --gold-dark: #8A6E3E;
+    --ink: #2C2416;
+    --ink-mid: #4A3F2F;
+    --ink-light: #7A6A52;
+    --ink-faint: #A89880;
+    --rust: #8B3A2A;
+    --forest: #2D4A2D;
+    --border: rgba(184,150,90,0.25);
+    --border-strong: rgba(184,150,90,0.5);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(184,150,90,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(45,74,45,0.04) 0%, transparent 50%);
+  }
+
+  /* ── LOGIN ─────────────────────────────────────── */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 2rem;
+  }
+
+  .login-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 3rem 2.5rem;
+    max-width: 380px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 2px 40px rgba(44,36,22,0.08);
+  }
+
+  .login-cross { font-size: 2rem; color: var(--gold); margin-bottom: 1.5rem; letter-spacing: 0.2em; }
+  .login-title { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300; color: var(--ink); margin-bottom: 0.4rem; letter-spacing: 0.05em; }
+  .login-subtitle { font-size: 0.78rem; color: var(--ink-faint); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 2.5rem; }
+
+  .login-card input {
+    width: 100%; padding: 0.85rem 1rem;
+    font-family: 'Lato', sans-serif; font-size: 0.95rem;
+    background: var(--cream); border: 1px solid var(--border-strong);
+    border-radius: 3px; color: var(--ink); margin-bottom: 1rem;
+    outline: none; text-align: center; letter-spacing: 0.2em; transition: border-color 0.2s;
+  }
+  .login-card input:focus { border-color: var(--gold); }
+
+  .login-btn {
+    width: 100%; padding: 0.85rem;
+    background: var(--ink); color: var(--gold-light);
+    border: none; border-radius: 3px;
+    font-family: 'Lato', sans-serif; font-size: 0.8rem;
+    letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; transition: background 0.2s;
+  }
+  .login-btn:hover { background: var(--ink-mid); }
+
+  .login-error { margin-top: 1rem; font-size: 0.82rem; color: var(--rust); min-height: 1.2em; }
+  .login-hint { margin-top: 2rem; font-size: 0.75rem; color: var(--ink-faint); line-height: 1.6; }
+
+  /* ── APP SHELL ──────────────────────────────────── */
+  #app { display: none; min-height: 100vh; flex-direction: column; }
+  #app.visible { display: flex; }
+
+  header {
+    background: var(--ink); padding: 0 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px; position: sticky; top: 0; z-index: 100;
+    border-bottom: 1px solid rgba(184,150,90,0.3);
+  }
+
+  .header-brand { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 400; color: var(--gold-light); letter-spacing: 0.1em; }
+  .header-nav { display: flex; gap: 0.25rem; }
+
+  .nav-btn {
+    background: none; border: none; padding: 0.4rem 0.9rem;
+    font-family: 'Lato', sans-serif; font-size: 0.72rem;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--ink-faint); cursor: pointer; border-radius: 2px; transition: all 0.2s;
+  }
+  .nav-btn:hover { color: var(--gold-light); }
+  .nav-btn.active { color: var(--gold); background: rgba(184,150,90,0.12); }
+
+  .logout-btn {
+    background: none; border: 1px solid rgba(184,150,90,0.3);
+    color: var(--ink-faint); padding: 0.3rem 0.75rem;
+    font-size: 0.7rem; letter-spacing: 0.1em; cursor: pointer;
+    border-radius: 2px; font-family: 'Lato', sans-serif; transition: all 0.2s;
+  }
+  .logout-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  main { flex: 1; max-width: 860px; margin: 0 auto; width: 100%; padding: 2.5rem 1.5rem; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── SECTION HEADERS ────────────────────────────── */
+  .section-header { margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; }
+  .section-title { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300; color: var(--ink); letter-spacing: 0.05em; }
+  .section-subtitle { font-size: 0.75rem; color: var(--ink-faint); letter-spacing: 0.15em; text-transform: uppercase; margin-top: 0.3rem; }
+
+  /* ── BIBLE READER ───────────────────────────────── */
+  .bible-controls {
+    display: grid; grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 0.75rem; margin-bottom: 1.5rem; align-items: end;
+  }
+
+  .control-group label { display: block; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 0.4rem; }
+
+  .control-group select, .control-group input {
+    width: 100%; padding: 0.65rem 0.9rem;
+    font-family: 'Lato', sans-serif; font-size: 0.9rem;
+    background: var(--warm-white); border: 1px solid var(--border-strong);
+    border-radius: 3px; color: var(--ink); outline: none; transition: border-color 0.2s; cursor: pointer;
+  }
+  .control-group select:focus, .control-group input:focus { border-color: var(--gold); }
+
+  .fetch-btn {
+    padding: 0.65rem 1.25rem; background: var(--gold-dark); color: var(--cream);
+    border: none; border-radius: 3px; font-family: 'Lato', sans-serif;
+    font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase;
+    cursor: pointer; transition: background 0.2s; white-space: nowrap;
+  }
+  .fetch-btn:hover { background: var(--gold); }
+
+  .bible-display {
+    background: var(--warm-white); border: 1px solid var(--border);
+    border-radius: 4px; padding: 2rem 2.5rem; min-height: 300px;
+  }
+
+  .bible-reference { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 500; color: var(--gold-dark); letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+  .bible-version-tag { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 1.5rem; }
+
+  .bible-text { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; line-height: 2; color: var(--ink-mid); font-weight: 300; }
+  .bible-text .verse-num { font-size: 0.7rem; font-weight: 600; color: var(--gold); vertical-align: super; margin-right: 3px; font-family: 'Lato', sans-serif; }
+
+  .bible-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3rem; color: var(--ink-faint); text-align: center; }
+  .bible-placeholder .ph-cross { font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.3; }
+  .bible-placeholder p { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-style: italic; }
+
+  .loading-text { text-align: center; padding: 2rem; font-family: 'Cormorant Garamond', serif; font-style: italic; color: var(--ink-faint); font-size: 1rem; }
+
+  .api-error { background: rgba(139,58,42,0.06); border: 1px solid rgba(139,58,42,0.2); border-radius: 3px; padding: 1rem 1.25rem; font-size: 0.85rem; color: var(--rust); margin-top: 1rem; }
+  .api-note { margin-top: 1rem; padding: 0.85rem 1.1rem; background: rgba(184,150,90,0.08); border: 1px solid var(--border); border-radius: 3px; font-size: 0.8rem; color: var(--ink-light); line-height: 1.6; }
+
+  /* ── DAILY VERSE ────────────────────────────────── */
+  .daily-verse-card {
+    background: var(--ink); border-radius: 4px; padding: 1.75rem 2rem;
+    margin-bottom: 1.5rem; position: relative; overflow: hidden;
+  }
+  .daily-verse-card::before {
+    content: '\201C'; font-family: 'Cormorant Garamond', serif; font-size: 8rem;
+    color: rgba(184,150,90,0.1); position: absolute; top: -1.5rem; left: 1rem; line-height: 1;
+  }
+  .dv-label { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.75rem; }
+  .dv-text { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-style: italic; color: var(--parchment); line-height: 1.8; margin-bottom: 0.75rem; }
+  .dv-ref { font-size: 0.8rem; color: var(--gold-light); letter-spacing: 0.05em; }
+
+  /* ── JOURNAL ────────────────────────────────────── */
+  .journal-tabs { display: flex; gap: 0; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-strong); }
+
+  .j-tab {
+    padding: 0.65rem 1.25rem; background: none; border: none;
+    font-family: 'Lato', sans-serif; font-size: 0.78rem; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--ink-faint); cursor: pointer;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.2s;
+  }
+  .j-tab.active { color: var(--gold-dark); border-bottom-color: var(--gold); }
+  .j-tab:hover:not(.active) { color: var(--ink-mid); }
+
+  .prompt-card { background: var(--warm-white); border: 1px solid var(--border); border-radius: 4px; padding: 1.75rem 2rem; margin-bottom: 1.5rem; }
+
+  .prompt-verse { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-style: italic; color: var(--ink-mid); line-height: 1.8; border-left: 2px solid var(--gold); padding-left: 1rem; margin-bottom: 1.25rem; }
+  .prompt-verse span { display: block; font-style: normal; font-size: 0.78rem; color: var(--gold-dark); margin-top: 0.4rem; letter-spacing: 0.05em; }
+  .prompt-message { font-size: 0.88rem; color: var(--ink-light); line-height: 1.7; margin-bottom: 1.25rem; }
+  .prompt-question { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--ink); font-weight: 500; line-height: 1.5; margin-bottom: 0.25rem; }
+
+  .refresh-prompt-btn {
+    background: none; border: 1px solid var(--border-strong); color: var(--ink-light);
+    padding: 0.4rem 0.85rem; border-radius: 2px; font-size: 0.72rem;
+    letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+    font-family: 'Lato', sans-serif; transition: all 0.2s; margin-top: 0.75rem;
+  }
+  .refresh-prompt-btn:hover { border-color: var(--gold); color: var(--gold-dark); }
+
+  .journal-textarea {
+    width: 100%; min-height: 220px; padding: 1.25rem 1.5rem;
+    font-family: 'Cormorant Garamond', serif; font-size: 1.05rem;
+    line-height: 1.9; color: var(--ink-mid); background: var(--warm-white);
+    border: 1px solid var(--border); border-radius: 4px; resize: vertical;
+    outline: none; transition: border-color 0.2s; font-weight: 300;
+  }
+  .journal-textarea:focus { border-color: var(--gold); }
+  .journal-textarea::placeholder { color: var(--ink-faint); font-style: italic; }
+
+  .journal-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; }
+
+  .save-btn {
+    padding: 0.65rem 1.5rem; background: var(--ink); color: var(--gold-light);
+    border: none; border-radius: 3px; font-family: 'Lato', sans-serif;
+    font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .save-btn:hover { background: var(--ink-mid); }
+  .save-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .word-count { font-size: 0.75rem; color: var(--ink-faint); }
+
+  .save-status { font-size: 0.78rem; color: var(--forest); opacity: 0; transition: opacity 0.3s; font-style: italic; }
+  .save-status.show { opacity: 1; }
+
+  .entries-section { margin-top: 2.5rem; border-top: 1px solid var(--border); padding-top: 1.5rem; }
+  .entries-title { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 400; color: var(--ink); margin-bottom: 1rem; letter-spacing: 0.05em; }
+
+  .entry-item { background: var(--warm-white); border: 1px solid var(--border); border-radius: 4px; padding: 1rem 1.25rem; margin-bottom: 0.75rem; cursor: pointer; transition: border-color 0.2s; }
+  .entry-item:hover { border-color: var(--gold); }
+
+  .entry-date { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold-dark); margin-bottom: 0.4rem; }
+  .entry-preview { font-family: 'Cormorant Garamond', serif; font-size: 0.95rem; color: var(--ink-mid); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  .entry-tag { display: inline-block; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.2rem 0.5rem; border-radius: 2px; margin-top: 0.5rem; }
+  .entry-tag.guided { background: rgba(184,150,90,0.12); color: var(--gold-dark); }
+  .entry-tag.free { background: rgba(45,74,45,0.1); color: var(--forest); }
+
+  .no-entries { font-family: 'Cormorant Garamond', serif; font-style: italic; color: var(--ink-faint); font-size: 0.95rem; text-align: center; padding: 2rem; }
+
+  .loading-entries { text-align: center; padding: 1.5rem; font-size: 0.85rem; color: var(--ink-faint); font-style: italic; }
+
+  /* ── MODAL ──────────────────────────────────────── */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(44,36,22,0.6); z-index: 200; align-items: center; justify-content: center; padding: 1.5rem; }
+  .modal-overlay.open { display: flex; }
+
+  .modal-box { background: var(--warm-white); border: 1px solid var(--border-strong); border-radius: 4px; padding: 2rem 2.5rem; max-width: 640px; width: 100%; max-height: 80vh; overflow-y: auto; position: relative; }
+
+  .modal-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.2rem; color: var(--ink-faint); cursor: pointer; padding: 0.25rem; }
+  .modal-date { font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold-dark); margin-bottom: 1rem; }
+
+  .modal-prompt-section { border-left: 2px solid var(--gold); padding-left: 1rem; margin-bottom: 1.25rem; font-style: italic; color: var(--ink-light); font-size: 0.9rem; line-height: 1.6; }
+  .modal-content { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; line-height: 1.9; color: var(--ink-mid); white-space: pre-wrap; }
+
+  .modal-delete { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
+
+  .delete-btn { background: none; border: 1px solid rgba(139,58,42,0.3); color: var(--rust); padding: 0.4rem 0.85rem; border-radius: 2px; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; font-family: 'Lato', sans-serif; transition: all 0.2s; }
+  .delete-btn:hover { background: rgba(139,58,42,0.08); }
+
+  /* ── MOBILE ─────────────────────────────────────── */
+  @media (max-width: 620px) {
+    .bible-controls { grid-template-columns: 1fr 1fr; }
+    .bible-controls .fetch-col { grid-column: 1 / -1; }
+    main { padding: 1.5rem 1rem; }
+    .bible-display { padding: 1.5rem; }
+    .login-card { padding: 2rem 1.5rem; }
+    header { padding: 0 1rem; }
+    .nav-btn { padding: 0.4rem 0.6rem; font-size: 0.68rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-cross">✦</div>
+    <h1 class="login-title">Sacred Space</h1>
+    <p class="login-subtitle">Personal Bible &amp; Journal</p>
+    <input type="password" id="pin-input" placeholder="Enter your passphrase" autocomplete="current-password" />
+    <button class="login-btn" onclick="attemptLogin()">Enter</button>
+    <p class="login-error" id="login-error"></p>
+    <p class="login-hint">Your private space for Scripture &amp; reflection.<br>First time? Enter a passphrase to set it.</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header>
+    <span class="header-brand">✦ Sacred Space</span>
+    <nav class="header-nav">
+      <button class="nav-btn active" onclick="showTab('bible', this)">Bible</button>
+      <button class="nav-btn" onclick="showTab('guided', this)">Guided Journal</button>
+      <button class="nav-btn" onclick="showTab('free', this)">Free Write</button>
+    </nav>
+    <button class="logout-btn" onclick="logout()">Lock</button>
+  </header>
+
+  <main>
+
+    <!-- BIBLE TAB -->
+    <div class="tab-panel active" id="tab-bible">
+      <div class="section-header">
+        <h2 class="section-title">The Word</h2>
+        <p class="section-subtitle">New Living Translation · English Standard Version · King James Version</p>
+      </div>
+
+      <div class="daily-verse-card">
+        <p class="dv-label">Verse of the Day</p>
+        <p class="dv-text" id="dv-text">Loading...</p>
+        <p class="dv-ref" id="dv-ref"></p>
+      </div>
+
+      <div class="bible-controls">
+        <div class="control-group">
+          <label>Version</label>
+          <select id="bible-version">
+            <option value="NLT">NLT</option>
+            <option value="ESV">ESV</option>
+            <option value="KJV">KJV</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>Book</label>
+          <select id="bible-book">
+            <option value="Genesis">Genesis</option><option value="Exodus">Exodus</option>
+            <option value="Leviticus">Leviticus</option><option value="Numbers">Numbers</option>
+            <option value="Deuteronomy">Deuteronomy</option><option value="Joshua">Joshua</option>
+            <option value="Judges">Judges</option><option value="Ruth">Ruth</option>
+            <option value="1 Samuel">1 Samuel</option><option value="2 Samuel">2 Samuel</option>
+            <option value="1 Kings">1 Kings</option><option value="2 Kings">2 Kings</option>
+            <option value="1 Chronicles">1 Chronicles</option><option value="2 Chronicles">2 Chronicles</option>
+            <option value="Ezra">Ezra</option><option value="Nehemiah">Nehemiah</option>
+            <option value="Esther">Esther</option><option value="Job">Job</option>
+            <option value="Psalms">Psalms</option><option value="Proverbs">Proverbs</option>
+            <option value="Ecclesiastes">Ecclesiastes</option><option value="Song of Solomon">Song of Solomon</option>
+            <option value="Isaiah">Isaiah</option><option value="Jeremiah">Jeremiah</option>
+            <option value="Lamentations">Lamentations</option><option value="Ezekiel">Ezekiel</option>
+            <option value="Daniel">Daniel</option><option value="Hosea">Hosea</option>
+            <option value="Joel">Joel</option><option value="Amos">Amos</option>
+            <option value="Obadiah">Obadiah</option><option value="Jonah">Jonah</option>
+            <option value="Micah">Micah</option><option value="Nahum">Nahum</option>
+            <option value="Habakkuk">Habakkuk</option><option value="Zephaniah">Zephaniah</option>
+            <option value="Haggai">Haggai</option><option value="Zechariah">Zechariah</option>
+            <option value="Malachi">Malachi</option><option value="Matthew">Matthew</option>
+            <option value="Mark">Mark</option><option value="Luke">Luke</option>
+            <option value="John">John</option><option value="Acts">Acts</option>
+            <option value="Romans">Romans</option><option value="1 Corinthians">1 Corinthians</option>
+            <option value="2 Corinthians">2 Corinthians</option><option value="Galatians">Galatians</option>
+            <option value="Ephesians">Ephesians</option><option value="Philippians">Philippians</option>
+            <option value="Colossians">Colossians</option><option value="1 Thessalonians">1 Thessalonians</option>
+            <option value="2 Thessalonians">2 Thessalonians</option><option value="1 Timothy">1 Timothy</option>
+            <option value="2 Timothy">2 Timothy</option><option value="Titus">Titus</option>
+            <option value="Philemon">Philemon</option><option value="Hebrews">Hebrews</option>
+            <option value="James">James</option><option value="1 Peter">1 Peter</option>
+            <option value="2 Peter">2 Peter</option><option value="1 John">1 John</option>
+            <option value="2 John">2 John</option><option value="3 John">3 John</option>
+            <option value="Jude">Jude</option><option value="Revelation">Revelation</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>Chapter</label>
+          <input type="number" id="bible-chapter" value="1" min="1" max="150" />
+        </div>
+        <div class="control-group fetch-col">
+          <label>&nbsp;</label>
+          <button class="fetch-btn" onclick="fetchBibleChapter()">Read</button>
+        </div>
+      </div>
+
+      <div class="bible-display" id="bible-display">
+        <div class="bible-placeholder">
+          <div class="ph-cross">✦</div>
+          <p>Select a book, chapter, and version above<br>to begin reading.</p>
+        </div>
+      </div>
+
+      <div class="api-note">
+        <strong>Note:</strong> Bible text is fetched from bible-api.com. KJV is always fully available. NLT and ESV are copyrighted — the free API may return World English Bible text as a fallback for those versions. For licensed NLT/ESV, visit YouVersion or ESV.org directly.
+      </div>
+    </div>
+
+    <!-- GUIDED JOURNAL TAB -->
+    <div class="tab-panel" id="tab-guided">
+      <div class="section-header">
+        <h2 class="section-title">Guided Reflection</h2>
+        <p class="section-subtitle">Scripture · Prompt · Response</p>
+      </div>
+
+      <div class="prompt-card">
+        <p class="prompt-verse" id="prompt-verse">Loading a verse for today...</p>
+        <p class="prompt-message" id="prompt-message"></p>
+        <p class="prompt-question" id="prompt-question"></p>
+        <button class="refresh-prompt-btn" onclick="loadNewPrompt()">↻ New Prompt</button>
+      </div>
+
+      <textarea class="journal-textarea" id="guided-textarea" placeholder="Write your reflection here..."></textarea>
+
+      <div class="journal-actions">
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <button class="save-btn" id="guided-save-btn" onclick="saveGuidedEntry()">Save Entry</button>
+          <span class="save-status" id="guided-save-status">Saved ✓</span>
+        </div>
+        <span class="word-count" id="guided-word-count">0 words</span>
+      </div>
+
+      <div class="entries-section">
+        <h3 class="entries-title">Past Reflections</h3>
+        <div id="guided-entries-list"><p class="loading-entries">Loading entries...</p></div>
+      </div>
+    </div>
+
+    <!-- FREE WRITE TAB -->
+    <div class="tab-panel" id="tab-free">
+      <div class="section-header">
+        <h2 class="section-title">Free Write</h2>
+        <p class="section-subtitle">Whatever's on your heart</p>
+      </div>
+
+      <textarea class="journal-textarea" id="free-textarea" style="min-height:300px;"
+        placeholder="Write freely. This is your space — no prompts, no structure. Just you and your thoughts..."></textarea>
+
+      <div class="journal-actions">
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <button class="save-btn" id="free-save-btn" onclick="saveFreeEntry()">Save Entry</button>
+          <span class="save-status" id="free-save-status">Saved ✓</span>
+        </div>
+        <span class="word-count" id="free-word-count">0 words</span>
+      </div>
+
+      <div class="entries-section">
+        <h3 class="entries-title">Past Entries</h3>
+        <div id="free-entries-list"><p class="loading-entries">Loading entries...</p></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ENTRY MODAL -->
+<div class="modal-overlay" id="entry-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <p class="modal-date" id="modal-date"></p>
+    <div class="modal-prompt-section" id="modal-prompt-section" style="display:none;"></div>
+    <div class="modal-content" id="modal-content"></div>
+    <div class="modal-delete">
+      <button class="delete-btn" onclick="deleteCurrentEntry()">Delete Entry</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── SUPABASE INIT ───────────────────────────────────────────────
+const { createClient } = supabase;
+const db = createClient(
+  'https://hidezyutqatwffyddazo.supabase.co',
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhpZGV6eXV0cWF0d2ZmeWRkYXpvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM4Mzc4ODAsImV4cCI6MjA4OTQxMzg4MH0.gulsdNtlzqM5PST9bXlX02vYWvOyiBI1cn5ND8R03WA'
+);
+
+// ── AUTH ────────────────────────────────────────────────────────
+const PASS_KEY = 'ss_passphrase_hash';
+const SESSION_KEY = 'ss_session';
+
+function hashStr(str) {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    hash |= 0;
+  }
+  return hash.toString(36);
+}
+
+function attemptLogin() {
+  const val = document.getElementById('pin-input').value.trim();
+  if (!val) { showError('Please enter a passphrase.'); return; }
+  const stored = localStorage.getItem(PASS_KEY);
+  const hashed = hashStr(val);
+  if (!stored) {
+    localStorage.setItem(PASS_KEY, hashed);
+    sessionStorage.setItem(SESSION_KEY, '1');
+    enterApp();
+  } else {
+    if (hashed === stored) {
+      sessionStorage.setItem(SESSION_KEY, '1');
+      enterApp();
+    } else {
+      showError('Incorrect passphrase. Try again.');
+    }
+  }
+}
+
+function showError(msg) {
+  const el = document.getElementById('login-error');
+  el.textContent = msg;
+  setTimeout(() => { el.textContent = ''; }, 3000);
+}
+
+function enterApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').classList.add('visible');
+  loadDailyVerse();
+  loadNewPrompt();
+  renderEntries('guided');
+  renderEntries('free');
+}
+
+function logout() {
+  sessionStorage.removeItem(SESSION_KEY);
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('pin-input').value = '';
+}
+
+document.getElementById('pin-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') attemptLogin();
+});
+
+if (sessionStorage.getItem(SESSION_KEY)) { enterApp(); }
+
+// ── TABS ────────────────────────────────────────────────────────
+function showTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── BIBLE ───────────────────────────────────────────────────────
+async function fetchBibleChapter() {
+  const version = document.getElementById('bible-version').value;
+  const book = document.getElementById('bible-book').value;
+  const chapter = document.getElementById('bible-chapter').value;
+  const display = document.getElementById('bible-display');
+
+  display.innerHTML = '<p class="loading-text">Seeking the Word...</p>';
+
+  try {
+    const ref = encodeURIComponent(`${book} ${chapter}`);
+    const translation = version.toLowerCase();
+    const url = `https://bible-api.com/${ref}?translation=${translation}`;
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error('API error');
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error);
+
+    let html = `<p class="bible-reference">${data.reference}</p>`;
+    html += `<p class="bible-version-tag">${version}</p>`;
+    html += `<div class="bible-text">`;
+    if (data.verses && data.verses.length) {
+      data.verses.forEach(v => {
+        html += `<span class="verse-num">${v.verse}</span>${v.text.trim()} `;
+      });
+    } else if (data.text) {
+      html += data.text;
+    }
+    html += `</div>`;
+    display.innerHTML = html;
+  } catch (err) {
+    display.innerHTML = `<div class="api-error">Could not load this passage. Try KJV for guaranteed full access, or check your connection.<br><br><em>${err.message}</em></div>`;
+  }
+}
+
+// ── DAILY VERSE ─────────────────────────────────────────────────
+const DAILY_VERSES = [
+  { text: "I can do all things through Christ who strengthens me.", ref: "Philippians 4:13", version: "NKJV" },
+  { text: "The Lord is my shepherd; I shall not want.", ref: "Psalm 23:1", version: "KJV" },
+  { text: "Trust in the Lord with all your heart and lean not on your own understanding.", ref: "Proverbs 3:5", version: "NIV" },
+  { text: "For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life.", ref: "John 3:16", version: "NIV" },
+  { text: "Be strong and courageous. Do not be afraid; do not be discouraged, for the Lord your God will be with you wherever you go.", ref: "Joshua 1:9", version: "NIV" },
+  { text: "Come to me, all you who are weary and burdened, and I will give you rest.", ref: "Matthew 11:28", version: "NIV" },
+  { text: "The Lord bless you and keep you; the Lord make his face shine on you and be gracious to you.", ref: "Numbers 6:24–25", version: "NIV" },
+  { text: "For I know the plans I have for you, declares the Lord, plans to prosper you and not to harm you, plans to give you hope and a future.", ref: "Jeremiah 29:11", version: "NIV" },
+  { text: "And we know that in all things God works for the good of those who love him.", ref: "Romans 8:28", version: "NIV" },
+  { text: "But those who hope in the Lord will renew their strength. They will soar on wings like eagles.", ref: "Isaiah 40:31", version: "NIV" },
+  { text: "Do not be anxious about anything, but in every situation, by prayer and petition, with thanksgiving, present your requests to God.", ref: "Philippians 4:6", version: "NIV" },
+  { text: "The steadfast love of the Lord never ceases; his mercies never come to an end; they are new every morning.", ref: "Lamentations 3:22–23", version: "ESV" },
+  { text: "Delight yourself in the Lord, and he will give you the desires of your heart.", ref: "Psalm 37:4", version: "ESV" },
+  { text: "I am the way and the truth and the life. No one comes to the Father except through me.", ref: "John 14:6", version: "NIV" },
+  { text: "Even though I walk through the darkest valley, I will fear no evil, for you are with me.", ref: "Psalm 23:4", version: "NIV" },
+];
+
+function loadDailyVerse() {
+  const idx = Math.floor(Date.now() / 86400000) % DAILY_VERSES.length;
+  const v = DAILY_VERSES[idx];
+  document.getElementById('dv-text').textContent = v.text;
+  document.getElementById('dv-ref').textContent = `— ${v.ref} (${v.version})`;
+}
+
+// ── JOURNAL PROMPTS ─────────────────────────────────────────────
+const PROMPTS = [
+  { verse: "Be still, and know that I am God.", ref: "Psalm 46:10", message: "In the noise of daily life, God invites us into stillness. Not passivity — but a posture of trust that releases the weight of control.", question: "Where is God asking you to be still right now? What would it look like to truly let go?" },
+  { verse: "The Lord is near to the brokenhearted and saves the crushed in spirit.", ref: "Psalm 34:18", message: "God doesn't wait for you to have it together. He draws closest in our lowest moments — not as a reward for strength, but as a Father.", question: "What broken or heavy thing are you carrying today? Can you bring it honestly before God?" },
+  { verse: "I have been crucified with Christ. It is no longer I who live, but Christ who lives in me.", ref: "Galatians 2:20", message: "Identity in Christ isn't an add-on to who you already are. It's a complete reorientation — your old self surrendered, and something new alive.", question: "What part of your old identity are you still holding on to? What might it look like to let Christ define you there?" },
+  { verse: "Cast all your anxiety on him because he cares for you.", ref: "1 Peter 5:7", message: "This isn't a suggestion to pray once and move on. It's an invitation to an ongoing, honest relationship — bringing every weight, every worry, again and again.", question: "What anxiety have you been carrying on your own lately? Write it out and then practice handing it over." },
+  { verse: "Create in me a clean heart, O God, and renew a right spirit within me.", ref: "Psalm 51:10", message: "David wrote these words after his worst failure. Repentance isn't shame — it's the courage to return. God renews what we surrender.", question: "Is there something in your heart you need to confess or realign? What would renewal look like in that area?" },
+  { verse: "Love is patient, love is kind. It does not envy, it does not boast, it is not proud.", ref: "1 Corinthians 13:4", message: "This isn't a wedding reading — it's a mirror. Reflecting on love this way shows us where we're growing and where we still need grace.", question: "Which aspect of love from this passage feels hardest for you right now, and why?" },
+  { verse: "Seek first the kingdom of God and his righteousness, and all these things will be added to you.", ref: "Matthew 6:33", message: "Jesus isn't telling us not to care about our needs — He's telling us what order matters. First things first changes everything.", question: "What are you currently pursuing first in your life? How does that align with seeking God's kingdom?" },
+  { verse: "Let your light shine before others, so that they may see your good works and give glory to your Father in heaven.", ref: "Matthew 5:16", message: "Your faith was never meant to stay private. Not in a showy way — but a life genuinely changed by God quietly transforms the rooms it walks through.", question: "In what area of your life is God calling you to let your faith be more visible? What's holding you back?" },
+  { verse: "Consider it pure joy whenever you face trials of many kinds, because you know that the testing of your faith develops perseverance.", ref: "James 1:2–3", message: "Joy in trials isn't denial of pain — it's a deeper trust that God is working something through it. That perspective takes time to develop.", question: "What trial or difficulty are you in the middle of right now? What might God be building in you through it?" },
+  { verse: "Your word is a lamp to my feet and a light to my path.", ref: "Psalm 119:105", message: "A lamp to your feet only lights the next step — not the whole road. God often gives just enough light to trust Him forward.", question: "What decision or direction are you seeking clarity on? What does Scripture speak into it?" },
+];
+
+let currentPromptIndex = -1;
+
+function loadNewPrompt() {
+  let idx;
+  do { idx = Math.floor(Math.random() * PROMPTS.length); } while (idx === currentPromptIndex);
+  currentPromptIndex = idx;
+  const p = PROMPTS[idx];
+  document.getElementById('prompt-verse').innerHTML = `${p.verse}<span>${p.ref}</span>`;
+  document.getElementById('prompt-message').textContent = p.message;
+  document.getElementById('prompt-question').textContent = p.question;
+}
+
+// ── WORD COUNT ──────────────────────────────────────────────────
+function wordCount(str) {
+  return str.trim() ? str.trim().split(/\s+/).length : 0;
+}
+
+document.getElementById('guided-textarea').addEventListener('input', function() {
+  document.getElementById('guided-word-count').textContent = wordCount(this.value) + ' words';
+});
+document.getElementById('free-textarea').addEventListener('input', function() {
+  document.getElementById('free-word-count').textContent = wordCount(this.value) + ' words';
+});
+
+// ── SUPABASE JOURNAL CRUD ───────────────────────────────────────
+async function saveGuidedEntry() {
+  const text = document.getElementById('guided-textarea').value.trim();
+  if (!text) return;
+  const btn = document.getElementById('guided-save-btn');
+  btn.disabled = true;
+
+  const p = PROMPTS[currentPromptIndex];
+  const { error } = await db.from('journal_entries').insert({
+    type: 'guided',
+    entry_date: new Date().toISOString(),
+    text,
+    prompt: p ? { verse: p.verse, ref: p.ref, question: p.question } : null
+  });
+
+  btn.disabled = false;
+  if (error) { alert('Error saving: ' + error.message); return; }
+  document.getElementById('guided-textarea').value = '';
+  document.getElementById('guided-word-count').textContent = '0 words';
+  flashStatus('guided-save-status');
+  renderEntries('guided');
+}
+
+async function saveFreeEntry() {
+  const text = document.getElementById('free-textarea').value.trim();
+  if (!text) return;
+  const btn = document.getElementById('free-save-btn');
+  btn.disabled = true;
+
+  const { error } = await db.from('journal_entries').insert({
+    type: 'free',
+    entry_date: new Date().toISOString(),
+    text,
+    prompt: null
+  });
+
+  btn.disabled = false;
+  if (error) { alert('Error saving: ' + error.message); return; }
+  document.getElementById('free-textarea').value = '';
+  document.getElementById('free-word-count').textContent = '0 words';
+  flashStatus('free-save-status');
+  renderEntries('free');
+}
+
+async function renderEntries(type) {
+  const container = document.getElementById(type + '-entries-list');
+  container.innerHTML = '<p class="loading-entries">Loading entries...</p>';
+
+  const { data, error } = await db
+    .from('journal_entries')
+    .select('*')
+    .eq('type', type)
+    .order('entry_date', { ascending: false });
+
+  if (error) {
+    container.innerHTML = '<p class="no-entries">Could not load entries. Check your connection.</p>';
+    return;
+  }
+
+  if (!data || !data.length) {
+    container.innerHTML = '<p class="no-entries">No entries yet. Begin writing and save your first reflection.</p>';
+    return;
+  }
+
+  container.innerHTML = data.map(e => `
+    <div class="entry-item" onclick="openEntry(${e.id})">
+      <p class="entry-date">${formatDate(e.entry_date)}</p>
+      <p class="entry-preview">${e.text.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p>
+      <span class="entry-tag ${e.type}">${e.type === 'guided' ? 'Guided Reflection' : 'Free Write'}</span>
+    </div>
+  `).join('');
+}
+
+function flashStatus(id) {
+  const el = document.getElementById(id);
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function formatDate(iso) {
+  return new Date(iso).toLocaleDateString('en-US', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+    hour: 'numeric', minute: '2-digit'
+  });
+}
+
+// ── MODAL ───────────────────────────────────────────────────────
+let activeModalId = null;
+let activeModalType = null;
+
+async function openEntry(id) {
+  const { data, error } = await db.from('journal_entries').select('*').eq('id', id).single();
+  if (error || !data) return;
+
+  activeModalId = id;
+  activeModalType = data.type;
+
+  document.getElementById('modal-date').textContent =
+    formatDate(data.entry_date) + (data.type === 'guided' ? ' · Guided Reflection' : ' · Free Write');
+
+  const promptSec = document.getElementById('modal-prompt-section');
+  if (data.prompt) {
+    promptSec.style.display = 'block';
+    promptSec.innerHTML = `<em>${data.prompt.verse}</em> — ${data.prompt.ref}<br><br><strong>Prompt:</strong> ${data.prompt.question}`;
+  } else {
+    promptSec.style.display = 'none';
+  }
+
+  document.getElementById('modal-content').textContent = data.text;
+  document.getElementById('entry-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('entry-modal').classList.remove('open');
+  activeModalId = null;
+  activeModalType = null;
+}
+
+async function deleteCurrentEntry() {
+  if (!activeModalId) return;
+  if (!confirm('Delete this entry? This cannot be undone.')) return;
+
+  const { error } = await db.from('journal_entries').delete().eq('id', activeModalId);
+  if (error) { alert('Error deleting: ' + error.message); return; }
+
+  renderEntries(activeModalType);
+  closeModal();
+}
+
+document.getElementById('entry-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
