@@ -57,30 +57,30 @@
     box-shadow: 0 2px 40px rgba(44,36,22,0.08);
   }
 
-  .login-cross { font-size: 2rem; color: var(--gold); margin-bottom: 1.5rem; letter-spacing: 0.2em; }
+  .login-cross { font-size: 2rem; color: var(--gold); margin-bottom: 1.5rem; }
   .login-title { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300; color: var(--ink); margin-bottom: 0.4rem; letter-spacing: 0.05em; }
   .login-subtitle { font-size: 0.78rem; color: var(--ink-faint); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 2.5rem; }
 
-  .login-card input {
+  .input-group { text-align: left; margin-bottom: 1rem; }
+  .input-group label { display: block; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 0.4rem; }
+  .input-group input {
     width: 100%; padding: 0.85rem 1rem;
     font-family: 'Lato', sans-serif; font-size: 0.95rem;
     background: var(--cream); border: 1px solid var(--border-strong);
-    border-radius: 3px; color: var(--ink); margin-bottom: 1rem;
-    outline: none; text-align: center; letter-spacing: 0.2em; transition: border-color 0.2s;
+    border-radius: 3px; color: var(--ink); outline: none;
+    letter-spacing: 0.03em; transition: border-color 0.2s;
   }
-  .login-card input:focus { border-color: var(--gold); }
+  .input-group input:focus { border-color: var(--gold); }
 
   .login-btn {
-    width: 100%; padding: 0.85rem;
-    background: var(--ink); color: var(--gold-light);
-    border: none; border-radius: 3px;
-    font-family: 'Lato', sans-serif; font-size: 0.8rem;
-    letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; transition: background 0.2s;
+    width: 100%; margin-top: 0.5rem; padding: 0.85rem;
+    background: var(--ink); color: var(--gold-light); border: none; border-radius: 3px;
+    font-family: 'Lato', sans-serif; font-size: 0.8rem; letter-spacing: 0.2em;
+    text-transform: uppercase; cursor: pointer; transition: background 0.2s;
   }
   .login-btn:hover { background: var(--ink-mid); }
-
-  .login-error { margin-top: 1rem; font-size: 0.82rem; color: var(--rust); min-height: 1.2em; }
-  .login-hint { margin-top: 2rem; font-size: 0.75rem; color: var(--ink-faint); line-height: 1.6; }
+  .login-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .login-error { margin-top: 1rem; font-size: 0.82rem; color: var(--rust); min-height: 1.2em; text-align: center; }
 
   /* ── APP SHELL ──────────────────────────────────── */
   #app { display: none; min-height: 100vh; flex-direction: column; }
@@ -124,13 +124,8 @@
   .section-subtitle { font-size: 0.75rem; color: var(--ink-faint); letter-spacing: 0.15em; text-transform: uppercase; margin-top: 0.3rem; }
 
   /* ── BIBLE READER ───────────────────────────────── */
-  .bible-controls {
-    display: grid; grid-template-columns: 1fr 1fr 1fr auto;
-    gap: 0.75rem; margin-bottom: 1.5rem; align-items: end;
-  }
-
+  .bible-controls { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 0.75rem; margin-bottom: 1.5rem; align-items: end; }
   .control-group label { display: block; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 0.4rem; }
-
   .control-group select, .control-group input {
     width: 100%; padding: 0.65rem 0.9rem;
     font-family: 'Lato', sans-serif; font-size: 0.9rem;
@@ -147,14 +142,9 @@
   }
   .fetch-btn:hover { background: var(--gold); }
 
-  .bible-display {
-    background: var(--warm-white); border: 1px solid var(--border);
-    border-radius: 4px; padding: 2rem 2.5rem; min-height: 300px;
-  }
-
+  .bible-display { background: var(--warm-white); border: 1px solid var(--border); border-radius: 4px; padding: 2rem 2.5rem; min-height: 300px; }
   .bible-reference { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 500; color: var(--gold-dark); letter-spacing: 0.08em; margin-bottom: 0.5rem; }
   .bible-version-tag { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 1.5rem; }
-
   .bible-text { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; line-height: 2; color: var(--ink-mid); font-weight: 300; }
   .bible-text .verse-num { font-size: 0.7rem; font-weight: 600; color: var(--gold); vertical-align: super; margin-right: 3px; font-family: 'Lato', sans-serif; }
 
@@ -163,73 +153,37 @@
   .bible-placeholder p { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-style: italic; }
 
   .loading-text { text-align: center; padding: 2rem; font-family: 'Cormorant Garamond', serif; font-style: italic; color: var(--ink-faint); font-size: 1rem; }
-
-  .api-error { background: rgba(139,58,42,0.06); border: 1px solid rgba(139,58,42,0.2); border-radius: 3px; padding: 1rem 1.25rem; font-size: 0.85rem; color: var(--rust); margin-top: 1rem; }
+  .api-error { background: rgba(139,58,42,0.06); border: 1px solid rgba(139,58,42,0.2); border-radius: 3px; padding: 1rem 1.25rem; font-size: 0.85rem; color: var(--rust); }
   .api-note { margin-top: 1rem; padding: 0.85rem 1.1rem; background: rgba(184,150,90,0.08); border: 1px solid var(--border); border-radius: 3px; font-size: 0.8rem; color: var(--ink-light); line-height: 1.6; }
 
   /* ── DAILY VERSE ────────────────────────────────── */
-  .daily-verse-card {
-    background: var(--ink); border-radius: 4px; padding: 1.75rem 2rem;
-    margin-bottom: 1.5rem; position: relative; overflow: hidden;
-  }
-  .daily-verse-card::before {
-    content: '\201C'; font-family: 'Cormorant Garamond', serif; font-size: 8rem;
-    color: rgba(184,150,90,0.1); position: absolute; top: -1.5rem; left: 1rem; line-height: 1;
-  }
+  .daily-verse-card { background: var(--ink); border-radius: 4px; padding: 1.75rem 2rem; margin-bottom: 1.5rem; position: relative; overflow: hidden; }
+  .daily-verse-card::before { content: '\201C'; font-family: 'Cormorant Garamond', serif; font-size: 8rem; color: rgba(184,150,90,0.1); position: absolute; top: -1.5rem; left: 1rem; line-height: 1; }
   .dv-label { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.75rem; }
   .dv-text { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-style: italic; color: var(--parchment); line-height: 1.8; margin-bottom: 0.75rem; }
   .dv-ref { font-size: 0.8rem; color: var(--gold-light); letter-spacing: 0.05em; }
 
   /* ── JOURNAL ────────────────────────────────────── */
-  .journal-tabs { display: flex; gap: 0; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-strong); }
-
-  .j-tab {
-    padding: 0.65rem 1.25rem; background: none; border: none;
-    font-family: 'Lato', sans-serif; font-size: 0.78rem; letter-spacing: 0.12em;
-    text-transform: uppercase; color: var(--ink-faint); cursor: pointer;
-    border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.2s;
-  }
-  .j-tab.active { color: var(--gold-dark); border-bottom-color: var(--gold); }
-  .j-tab:hover:not(.active) { color: var(--ink-mid); }
-
   .prompt-card { background: var(--warm-white); border: 1px solid var(--border); border-radius: 4px; padding: 1.75rem 2rem; margin-bottom: 1.5rem; }
-
   .prompt-verse { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-style: italic; color: var(--ink-mid); line-height: 1.8; border-left: 2px solid var(--gold); padding-left: 1rem; margin-bottom: 1.25rem; }
   .prompt-verse span { display: block; font-style: normal; font-size: 0.78rem; color: var(--gold-dark); margin-top: 0.4rem; letter-spacing: 0.05em; }
   .prompt-message { font-size: 0.88rem; color: var(--ink-light); line-height: 1.7; margin-bottom: 1.25rem; }
-  .prompt-question { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--ink); font-weight: 500; line-height: 1.5; margin-bottom: 0.25rem; }
+  .prompt-question { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--ink); font-weight: 500; line-height: 1.5; }
 
-  .refresh-prompt-btn {
-    background: none; border: 1px solid var(--border-strong); color: var(--ink-light);
-    padding: 0.4rem 0.85rem; border-radius: 2px; font-size: 0.72rem;
-    letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
-    font-family: 'Lato', sans-serif; transition: all 0.2s; margin-top: 0.75rem;
-  }
+  .refresh-prompt-btn { background: none; border: 1px solid var(--border-strong); color: var(--ink-light); padding: 0.4rem 0.85rem; border-radius: 2px; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; font-family: 'Lato', sans-serif; transition: all 0.2s; margin-top: 0.75rem; display: inline-block; }
   .refresh-prompt-btn:hover { border-color: var(--gold); color: var(--gold-dark); }
 
-  .journal-textarea {
-    width: 100%; min-height: 220px; padding: 1.25rem 1.5rem;
-    font-family: 'Cormorant Garamond', serif; font-size: 1.05rem;
-    line-height: 1.9; color: var(--ink-mid); background: var(--warm-white);
-    border: 1px solid var(--border); border-radius: 4px; resize: vertical;
-    outline: none; transition: border-color 0.2s; font-weight: 300;
-  }
+  .journal-textarea { width: 100%; min-height: 220px; padding: 1.25rem 1.5rem; font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; line-height: 1.9; color: var(--ink-mid); background: var(--warm-white); border: 1px solid var(--border); border-radius: 4px; resize: vertical; outline: none; transition: border-color 0.2s; font-weight: 300; }
   .journal-textarea:focus { border-color: var(--gold); }
   .journal-textarea::placeholder { color: var(--ink-faint); font-style: italic; }
 
   .journal-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; }
 
-  .save-btn {
-    padding: 0.65rem 1.5rem; background: var(--ink); color: var(--gold-light);
-    border: none; border-radius: 3px; font-family: 'Lato', sans-serif;
-    font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase;
-    cursor: pointer; transition: background 0.2s;
-  }
+  .save-btn { padding: 0.65rem 1.5rem; background: var(--ink); color: var(--gold-light); border: none; border-radius: 3px; font-family: 'Lato', sans-serif; font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
   .save-btn:hover { background: var(--ink-mid); }
   .save-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
   .word-count { font-size: 0.75rem; color: var(--ink-faint); }
-
   .save-status { font-size: 0.78rem; color: var(--forest); opacity: 0; transition: opacity 0.3s; font-style: italic; }
   .save-status.show { opacity: 1; }
 
@@ -238,7 +192,6 @@
 
   .entry-item { background: var(--warm-white); border: 1px solid var(--border); border-radius: 4px; padding: 1rem 1.25rem; margin-bottom: 0.75rem; cursor: pointer; transition: border-color 0.2s; }
   .entry-item:hover { border-color: var(--gold); }
-
   .entry-date { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold-dark); margin-bottom: 0.4rem; }
   .entry-preview { font-family: 'Cormorant Garamond', serif; font-size: 0.95rem; color: var(--ink-mid); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
@@ -247,7 +200,6 @@
   .entry-tag.free { background: rgba(45,74,45,0.1); color: var(--forest); }
 
   .no-entries { font-family: 'Cormorant Garamond', serif; font-style: italic; color: var(--ink-faint); font-size: 0.95rem; text-align: center; padding: 2rem; }
-
   .loading-entries { text-align: center; padding: 1.5rem; font-size: 0.85rem; color: var(--ink-faint); font-style: italic; }
 
   /* ── MODAL ──────────────────────────────────────── */
@@ -255,15 +207,11 @@
   .modal-overlay.open { display: flex; }
 
   .modal-box { background: var(--warm-white); border: 1px solid var(--border-strong); border-radius: 4px; padding: 2rem 2.5rem; max-width: 640px; width: 100%; max-height: 80vh; overflow-y: auto; position: relative; }
-
-  .modal-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.2rem; color: var(--ink-faint); cursor: pointer; padding: 0.25rem; }
+  .modal-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.2rem; color: var(--ink-faint); cursor: pointer; }
   .modal-date { font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold-dark); margin-bottom: 1rem; }
-
   .modal-prompt-section { border-left: 2px solid var(--gold); padding-left: 1rem; margin-bottom: 1.25rem; font-style: italic; color: var(--ink-light); font-size: 0.9rem; line-height: 1.6; }
   .modal-content { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; line-height: 1.9; color: var(--ink-mid); white-space: pre-wrap; }
-
   .modal-delete { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
-
   .delete-btn { background: none; border: 1px solid rgba(139,58,42,0.3); color: var(--rust); padding: 0.4rem 0.85rem; border-radius: 2px; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; font-family: 'Lato', sans-serif; transition: all 0.2s; }
   .delete-btn:hover { background: rgba(139,58,42,0.08); }
 
@@ -275,7 +223,7 @@
     .bible-display { padding: 1.5rem; }
     .login-card { padding: 2rem 1.5rem; }
     header { padding: 0 1rem; }
-    .nav-btn { padding: 0.4rem 0.6rem; font-size: 0.68rem; }
+    .nav-btn { padding: 0.4rem 0.5rem; font-size: 0.65rem; }
   }
 </style>
 </head>
@@ -287,10 +235,18 @@
     <div class="login-cross">✦</div>
     <h1 class="login-title">Sacred Space</h1>
     <p class="login-subtitle">Personal Bible &amp; Journal</p>
-    <input type="password" id="pin-input" placeholder="Enter your passphrase" autocomplete="current-password" />
-    <button class="login-btn" onclick="attemptLogin()">Enter</button>
+
+    <div class="input-group">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="your@email.com" autocomplete="email" />
+    </div>
+    <div class="input-group">
+      <label>Password</label>
+      <input type="password" id="login-password" placeholder="••••••••••" autocomplete="current-password" />
+    </div>
+
+    <button class="login-btn" id="login-btn" onclick="attemptLogin()">Enter</button>
     <p class="login-error" id="login-error"></p>
-    <p class="login-hint">Your private space for Scripture &amp; reflection.<br>First time? Enter a passphrase to set it.</p>
   </div>
 </div>
 
@@ -303,7 +259,7 @@
       <button class="nav-btn" onclick="showTab('guided', this)">Guided Journal</button>
       <button class="nav-btn" onclick="showTab('free', this)">Free Write</button>
     </nav>
-    <button class="logout-btn" onclick="logout()">Lock</button>
+    <button class="logout-btn" onclick="logout()">Sign Out</button>
   </header>
 
   <main>
@@ -386,7 +342,7 @@
       </div>
 
       <div class="api-note">
-        <strong>Note:</strong> Bible text is fetched from bible-api.com. KJV is always fully available. NLT and ESV are copyrighted — the free API may return World English Bible text as a fallback for those versions. For licensed NLT/ESV, visit YouVersion or ESV.org directly.
+        <strong>Note:</strong> Bible text is fetched from bible-api.com. KJV is always fully available. NLT and ESV are copyrighted — the free API may return World English Bible text as a fallback. For licensed NLT/ESV, visit YouVersion or ESV.org directly.
       </div>
     </div>
 
@@ -469,42 +425,41 @@ const db = createClient(
 );
 
 // ── AUTH ────────────────────────────────────────────────────────
-const PASS_KEY = 'ss_passphrase_hash';
-const SESSION_KEY = 'ss_session';
+async function attemptLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const btn = document.getElementById('login-btn');
+  const errorEl = document.getElementById('login-error');
 
-function hashStr(str) {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = ((hash << 5) - hash) + str.charCodeAt(i);
-    hash |= 0;
+  if (!email || !password) { errorEl.textContent = 'Please enter your email and password.'; return; }
+
+  btn.disabled = true;
+  btn.textContent = 'Signing in...';
+  errorEl.textContent = '';
+
+  const { error } = await db.auth.signInWithPassword({ email, password });
+
+  btn.disabled = false;
+  btn.textContent = 'Enter';
+
+  if (error) {
+    errorEl.textContent = 'Incorrect email or password.';
   }
-  return hash.toString(36);
+  // Success is handled by onAuthStateChange below
 }
 
-function attemptLogin() {
-  const val = document.getElementById('pin-input').value.trim();
-  if (!val) { showError('Please enter a passphrase.'); return; }
-  const stored = localStorage.getItem(PASS_KEY);
-  const hashed = hashStr(val);
-  if (!stored) {
-    localStorage.setItem(PASS_KEY, hashed);
-    sessionStorage.setItem(SESSION_KEY, '1');
+async function logout() {
+  await db.auth.signOut();
+}
+
+// Single source of truth for auth state
+db.auth.onAuthStateChange((event, session) => {
+  if (session) {
     enterApp();
   } else {
-    if (hashed === stored) {
-      sessionStorage.setItem(SESSION_KEY, '1');
-      enterApp();
-    } else {
-      showError('Incorrect passphrase. Try again.');
-    }
+    exitApp();
   }
-}
-
-function showError(msg) {
-  const el = document.getElementById('login-error');
-  el.textContent = msg;
-  setTimeout(() => { el.textContent = ''; }, 3000);
-}
+});
 
 function enterApp() {
   document.getElementById('login-screen').style.display = 'none';
@@ -515,18 +470,20 @@ function enterApp() {
   renderEntries('free');
 }
 
-function logout() {
-  sessionStorage.removeItem(SESSION_KEY);
+function exitApp() {
   document.getElementById('app').classList.remove('visible');
   document.getElementById('login-screen').style.display = 'flex';
-  document.getElementById('pin-input').value = '';
+  document.getElementById('login-password').value = '';
+  document.getElementById('login-error').textContent = '';
 }
 
-document.getElementById('pin-input').addEventListener('keydown', e => {
+// Keyboard navigation
+document.getElementById('login-email').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('login-password').focus();
+});
+document.getElementById('login-password').addEventListener('keydown', e => {
   if (e.key === 'Enter') attemptLogin();
 });
-
-if (sessionStorage.getItem(SESSION_KEY)) { enterApp(); }
 
 // ── TABS ────────────────────────────────────────────────────────
 function showTab(name, btn) {
@@ -547,8 +504,7 @@ async function fetchBibleChapter() {
 
   try {
     const ref = encodeURIComponent(`${book} ${chapter}`);
-    const translation = version.toLowerCase();
-    const url = `https://bible-api.com/${ref}?translation=${translation}`;
+    const url = `https://bible-api.com/${ref}?translation=${version.toLowerCase()}`;
     const resp = await fetch(url);
     if (!resp.ok) throw new Error('API error');
     const data = await resp.json();
@@ -627,7 +583,6 @@ function loadNewPrompt() {
 function wordCount(str) {
   return str.trim() ? str.trim().split(/\s+/).length : 0;
 }
-
 document.getElementById('guided-textarea').addEventListener('input', function() {
   document.getElementById('guided-word-count').textContent = wordCount(this.value) + ' words';
 });
@@ -756,10 +711,8 @@ function closeModal() {
 async function deleteCurrentEntry() {
   if (!activeModalId) return;
   if (!confirm('Delete this entry? This cannot be undone.')) return;
-
   const { error } = await db.from('journal_entries').delete().eq('id', activeModalId);
   if (error) { alert('Error deleting: ' + error.message); return; }
-
   renderEntries(activeModalType);
   closeModal();
 }
