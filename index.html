@@ -141,6 +141,7 @@
     cursor: pointer; transition: background 0.2s; white-space: nowrap;
   }
   .fetch-btn:hover { background: var(--gold); }
+  .fetch-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
   .bible-display { background: var(--warm-white); border: 1px solid var(--border); border-radius: 4px; padding: 2rem 2.5rem; min-height: 300px; }
   .bible-reference { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 500; color: var(--gold-dark); letter-spacing: 0.08em; margin-bottom: 0.5rem; }
@@ -153,8 +154,7 @@
   .bible-placeholder p { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-style: italic; }
 
   .loading-text { text-align: center; padding: 2rem; font-family: 'Cormorant Garamond', serif; font-style: italic; color: var(--ink-faint); font-size: 1rem; }
-  .api-error { background: rgba(139,58,42,0.06); border: 1px solid rgba(139,58,42,0.2); border-radius: 3px; padding: 1rem 1.25rem; font-size: 0.85rem; color: var(--rust); }
-  .api-note { margin-top: 1rem; padding: 0.85rem 1.1rem; background: rgba(184,150,90,0.08); border: 1px solid var(--border); border-radius: 3px; font-size: 0.8rem; color: var(--ink-light); line-height: 1.6; }
+  .api-error { background: rgba(139,58,42,0.06); border: 1px solid rgba(139,58,42,0.2); border-radius: 3px; padding: 1rem 1.25rem; font-size: 0.85rem; color: var(--rust); line-height: 1.6; }
 
   /* ── DAILY VERSE ────────────────────────────────── */
   .daily-verse-card { background: var(--ink); border-radius: 4px; padding: 1.75rem 2rem; margin-bottom: 1.5rem; position: relative; overflow: hidden; }
@@ -205,7 +205,6 @@
   /* ── MODAL ──────────────────────────────────────── */
   .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(44,36,22,0.6); z-index: 200; align-items: center; justify-content: center; padding: 1.5rem; }
   .modal-overlay.open { display: flex; }
-
   .modal-box { background: var(--warm-white); border: 1px solid var(--border-strong); border-radius: 4px; padding: 2rem 2.5rem; max-width: 640px; width: 100%; max-height: 80vh; overflow-y: auto; position: relative; }
   .modal-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.2rem; color: var(--ink-faint); cursor: pointer; }
   .modal-date { font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold-dark); margin-bottom: 1rem; }
@@ -235,7 +234,6 @@
     <div class="login-cross">✦</div>
     <h1 class="login-title">Sacred Space</h1>
     <p class="login-subtitle">Personal Bible &amp; Journal</p>
-
     <div class="input-group">
       <label>Email</label>
       <input type="email" id="login-email" placeholder="your@email.com" autocomplete="email" />
@@ -244,7 +242,6 @@
       <label>Password</label>
       <input type="password" id="login-password" placeholder="••••••••••" autocomplete="current-password" />
     </div>
-
     <button class="login-btn" id="login-btn" onclick="attemptLogin()">Enter</button>
     <p class="login-error" id="login-error"></p>
   </div>
@@ -268,7 +265,7 @@
     <div class="tab-panel active" id="tab-bible">
       <div class="section-header">
         <h2 class="section-title">The Word</h2>
-        <p class="section-subtitle">New Living Translation · English Standard Version · King James Version</p>
+        <p class="section-subtitle">New Living Translation · New International Version · New King James Version</p>
       </div>
 
       <div class="daily-verse-card">
@@ -282,46 +279,51 @@
           <label>Version</label>
           <select id="bible-version">
             <option value="NLT">NLT</option>
-            <option value="ESV">ESV</option>
-            <option value="KJV">KJV</option>
+            <option value="NIV">NIV</option>
+            <option value="NKJV">NKJV</option>
           </select>
         </div>
         <div class="control-group">
           <label>Book</label>
           <select id="bible-book">
-            <option value="Genesis">Genesis</option><option value="Exodus">Exodus</option>
-            <option value="Leviticus">Leviticus</option><option value="Numbers">Numbers</option>
-            <option value="Deuteronomy">Deuteronomy</option><option value="Joshua">Joshua</option>
-            <option value="Judges">Judges</option><option value="Ruth">Ruth</option>
-            <option value="1 Samuel">1 Samuel</option><option value="2 Samuel">2 Samuel</option>
-            <option value="1 Kings">1 Kings</option><option value="2 Kings">2 Kings</option>
-            <option value="1 Chronicles">1 Chronicles</option><option value="2 Chronicles">2 Chronicles</option>
-            <option value="Ezra">Ezra</option><option value="Nehemiah">Nehemiah</option>
-            <option value="Esther">Esther</option><option value="Job">Job</option>
-            <option value="Psalms">Psalms</option><option value="Proverbs">Proverbs</option>
-            <option value="Ecclesiastes">Ecclesiastes</option><option value="Song of Solomon">Song of Solomon</option>
-            <option value="Isaiah">Isaiah</option><option value="Jeremiah">Jeremiah</option>
-            <option value="Lamentations">Lamentations</option><option value="Ezekiel">Ezekiel</option>
-            <option value="Daniel">Daniel</option><option value="Hosea">Hosea</option>
-            <option value="Joel">Joel</option><option value="Amos">Amos</option>
-            <option value="Obadiah">Obadiah</option><option value="Jonah">Jonah</option>
-            <option value="Micah">Micah</option><option value="Nahum">Nahum</option>
-            <option value="Habakkuk">Habakkuk</option><option value="Zephaniah">Zephaniah</option>
-            <option value="Haggai">Haggai</option><option value="Zechariah">Zechariah</option>
-            <option value="Malachi">Malachi</option><option value="Matthew">Matthew</option>
-            <option value="Mark">Mark</option><option value="Luke">Luke</option>
-            <option value="John">John</option><option value="Acts">Acts</option>
-            <option value="Romans">Romans</option><option value="1 Corinthians">1 Corinthians</option>
-            <option value="2 Corinthians">2 Corinthians</option><option value="Galatians">Galatians</option>
-            <option value="Ephesians">Ephesians</option><option value="Philippians">Philippians</option>
-            <option value="Colossians">Colossians</option><option value="1 Thessalonians">1 Thessalonians</option>
-            <option value="2 Thessalonians">2 Thessalonians</option><option value="1 Timothy">1 Timothy</option>
-            <option value="2 Timothy">2 Timothy</option><option value="Titus">Titus</option>
-            <option value="Philemon">Philemon</option><option value="Hebrews">Hebrews</option>
-            <option value="James">James</option><option value="1 Peter">1 Peter</option>
-            <option value="2 Peter">2 Peter</option><option value="1 John">1 John</option>
-            <option value="2 John">2 John</option><option value="3 John">3 John</option>
-            <option value="Jude">Jude</option><option value="Revelation">Revelation</option>
+            <optgroup label="Old Testament">
+              <option value="GEN">Genesis</option><option value="EXO">Exodus</option>
+              <option value="LEV">Leviticus</option><option value="NUM">Numbers</option>
+              <option value="DEU">Deuteronomy</option><option value="JOS">Joshua</option>
+              <option value="JDG">Judges</option><option value="RUT">Ruth</option>
+              <option value="1SA">1 Samuel</option><option value="2SA">2 Samuel</option>
+              <option value="1KI">1 Kings</option><option value="2KI">2 Kings</option>
+              <option value="1CH">1 Chronicles</option><option value="2CH">2 Chronicles</option>
+              <option value="EZR">Ezra</option><option value="NEH">Nehemiah</option>
+              <option value="EST">Esther</option><option value="JOB">Job</option>
+              <option value="PSA">Psalms</option><option value="PRO">Proverbs</option>
+              <option value="ECC">Ecclesiastes</option><option value="SNG">Song of Solomon</option>
+              <option value="ISA">Isaiah</option><option value="JER">Jeremiah</option>
+              <option value="LAM">Lamentations</option><option value="EZK">Ezekiel</option>
+              <option value="DAN">Daniel</option><option value="HOS">Hosea</option>
+              <option value="JOL">Joel</option><option value="AMO">Amos</option>
+              <option value="OBA">Obadiah</option><option value="JON">Jonah</option>
+              <option value="MIC">Micah</option><option value="NAM">Nahum</option>
+              <option value="HAB">Habakkuk</option><option value="ZEP">Zephaniah</option>
+              <option value="HAG">Haggai</option><option value="ZEC">Zechariah</option>
+              <option value="MAL">Malachi</option>
+            </optgroup>
+            <optgroup label="New Testament">
+              <option value="MAT">Matthew</option><option value="MRK">Mark</option>
+              <option value="LUK">Luke</option><option value="JHN">John</option>
+              <option value="ACT">Acts</option><option value="ROM">Romans</option>
+              <option value="1CO">1 Corinthians</option><option value="2CO">2 Corinthians</option>
+              <option value="GAL">Galatians</option><option value="EPH">Ephesians</option>
+              <option value="PHP">Philippians</option><option value="COL">Colossians</option>
+              <option value="1TH">1 Thessalonians</option><option value="2TH">2 Thessalonians</option>
+              <option value="1TI">1 Timothy</option><option value="2TI">2 Timothy</option>
+              <option value="TIT">Titus</option><option value="PHM">Philemon</option>
+              <option value="HEB">Hebrews</option><option value="JAS">James</option>
+              <option value="1PE">1 Peter</option><option value="2PE">2 Peter</option>
+              <option value="1JN">1 John</option><option value="2JN">2 John</option>
+              <option value="3JN">3 John</option><option value="JUD">Jude</option>
+              <option value="REV">Revelation</option>
+            </optgroup>
           </select>
         </div>
         <div class="control-group">
@@ -330,7 +332,7 @@
         </div>
         <div class="control-group fetch-col">
           <label>&nbsp;</label>
-          <button class="fetch-btn" onclick="fetchBibleChapter()">Read</button>
+          <button class="fetch-btn" id="fetch-btn" onclick="fetchBibleChapter()">Read</button>
         </div>
       </div>
 
@@ -339,10 +341,6 @@
           <div class="ph-cross">✦</div>
           <p>Select a book, chapter, and version above<br>to begin reading.</p>
         </div>
-      </div>
-
-      <div class="api-note">
-        <strong>Note:</strong> Bible text is fetched from bible-api.com. KJV is always fully available. NLT and ESV are copyrighted — the free API may return World English Bible text as a fallback. For licensed NLT/ESV, visit YouVersion or ESV.org directly.
       </div>
     </div>
 
@@ -417,12 +415,23 @@
 </div>
 
 <script>
-// ── SUPABASE INIT ───────────────────────────────────────────────
+// ── SUPABASE ────────────────────────────────────────────────────
 const { createClient } = supabase;
 const db = createClient(
   'https://hidezyutqatwffyddazo.supabase.co',
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhpZGV6eXV0cWF0d2ZmeWRkYXpvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM4Mzc4ODAsImV4cCI6MjA4OTQxMzg4MH0.gulsdNtlzqM5PST9bXlX02vYWvOyiBI1cn5ND8R03WA'
 );
+
+// ── API.BIBLE CONFIG ────────────────────────────────────────────
+const BIBLE_API_KEY = 'hXliMrOsgu4JE5zqLlcT1';
+
+// Bible IDs on API.Bible — if one doesn't work for your account,
+// visit scripture.api.bible, sign in, and check My Apps > Bibles
+const BIBLE_IDS = {
+  NLT:  '65eec8e0b60e656b-01',
+  NIV:  '78a9f6124f344018-01',
+  NKJV: 'de4e12af7f28f599-01'
+};
 
 // ── AUTH ────────────────────────────────────────────────────────
 async function attemptLogin() {
@@ -430,35 +439,17 @@ async function attemptLogin() {
   const password = document.getElementById('login-password').value;
   const btn = document.getElementById('login-btn');
   const errorEl = document.getElementById('login-error');
-
   if (!email || !password) { errorEl.textContent = 'Please enter your email and password.'; return; }
-
-  btn.disabled = true;
-  btn.textContent = 'Signing in...';
-  errorEl.textContent = '';
-
+  btn.disabled = true; btn.textContent = 'Signing in...'; errorEl.textContent = '';
   const { error } = await db.auth.signInWithPassword({ email, password });
-
-  btn.disabled = false;
-  btn.textContent = 'Enter';
-
-  if (error) {
-    errorEl.textContent = 'Incorrect email or password.';
-  }
-  // Success is handled by onAuthStateChange below
+  btn.disabled = false; btn.textContent = 'Enter';
+  if (error) errorEl.textContent = 'Incorrect email or password.';
 }
 
-async function logout() {
-  await db.auth.signOut();
-}
+async function logout() { await db.auth.signOut(); }
 
-// Single source of truth for auth state
 db.auth.onAuthStateChange((event, session) => {
-  if (session) {
-    enterApp();
-  } else {
-    exitApp();
-  }
+  if (session) { enterApp(); } else { exitApp(); }
 });
 
 function enterApp() {
@@ -477,13 +468,8 @@ function exitApp() {
   document.getElementById('login-error').textContent = '';
 }
 
-// Keyboard navigation
-document.getElementById('login-email').addEventListener('keydown', e => {
-  if (e.key === 'Enter') document.getElementById('login-password').focus();
-});
-document.getElementById('login-password').addEventListener('keydown', e => {
-  if (e.key === 'Enter') attemptLogin();
-});
+document.getElementById('login-email').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('login-password').focus(); });
+document.getElementById('login-password').addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(); });
 
 // ── TABS ────────────────────────────────────────────────────────
 function showTab(name, btn) {
@@ -493,44 +479,66 @@ function showTab(name, btn) {
   btn.classList.add('active');
 }
 
-// ── BIBLE ───────────────────────────────────────────────────────
+// ── BIBLE READER (API.Bible) ────────────────────────────────────
 async function fetchBibleChapter() {
-  const version = document.getElementById('bible-version').value;
-  const book = document.getElementById('bible-book').value;
-  const chapter = document.getElementById('bible-chapter').value;
-  const display = document.getElementById('bible-display');
+  const versionKey = document.getElementById('bible-version').value;
+  const bookCode   = document.getElementById('bible-book').value;
+  const chapter    = document.getElementById('bible-chapter').value;
+  const bibleId    = BIBLE_IDS[versionKey];
+  const display    = document.getElementById('bible-display');
+  const btn        = document.getElementById('fetch-btn');
 
   display.innerHTML = '<p class="loading-text">Seeking the Word...</p>';
+  btn.disabled = true;
 
   try {
-    const ref = encodeURIComponent(`${book} ${chapter}`);
-    const url = `https://bible-api.com/${ref}?translation=${version.toLowerCase()}`;
-    const resp = await fetch(url);
-    if (!resp.ok) throw new Error('API error');
-    const data = await resp.json();
-    if (data.error) throw new Error(data.error);
+    const chapterId = `${bookCode}.${chapter}`;
+    const url = `https://api.scripture.api.bible/v1/bibles/${bibleId}/chapters/${chapterId}?content-type=text&include-notes=false&include-titles=false&include-chapter-numbers=false&include-verse-numbers=true&include-verse-spans=false`;
 
-    let html = `<p class="bible-reference">${data.reference}</p>`;
-    html += `<p class="bible-version-tag">${version}</p>`;
-    html += `<div class="bible-text">`;
-    if (data.verses && data.verses.length) {
-      data.verses.forEach(v => {
-        html += `<span class="verse-num">${v.verse}</span>${v.text.trim()} `;
-      });
-    } else if (data.text) {
-      html += data.text;
-    }
-    html += `</div>`;
+    const resp = await fetch(url, {
+      headers: { 'api-key': BIBLE_API_KEY }
+    });
+
+    if (resp.status === 401) throw new Error('API key invalid or not authorized. Check your API.Bible account.');
+    if (resp.status === 403) throw new Error('This Bible translation may not be enabled on your API.Bible account. Visit scripture.api.bible to add it.');
+    if (resp.status === 404) throw new Error('Chapter not found. Check the book and chapter number.');
+    if (!resp.ok) throw new Error(`API returned status ${resp.status}`);
+
+    const data = await resp.json();
+    const raw  = data?.data?.content || '';
+    const ref  = data?.data?.reference || `${bookCode} ${chapter}`;
+
+    if (!raw) throw new Error('No content returned for this passage.');
+
+    // Parse the plain text — API returns text with [verse#] markers
+    // Format: lines may start with verse numbers in brackets like [1] or just be plain text
+    const cleaned = raw
+      .replace(/\[(\d+)\]/g, '<span class="verse-num">$1</span>')
+      .replace(/\n{2,}/g, '</p><p class="bible-text">')
+      .replace(/\n/g, ' ')
+      .trim();
+
+    let html = `<p class="bible-reference">${ref}</p>`;
+    html += `<p class="bible-version-tag">${versionKey}</p>`;
+    html += `<p class="bible-text">${cleaned}</p>`;
     display.innerHTML = html;
+
   } catch (err) {
-    display.innerHTML = `<div class="api-error">Could not load this passage. Try KJV for guaranteed full access, or check your connection.<br><br><em>${err.message}</em></div>`;
+    display.innerHTML = `
+      <div class="api-error">
+        <strong>Could not load this passage.</strong><br><br>
+        ${err.message}<br><br>
+        <strong>To fix this:</strong> Sign in to <a href="https://scripture.api.bible" target="_blank" style="color:var(--gold-dark);">scripture.api.bible</a>, go to My Apps, and make sure NLT, NIV, and NKJV are added to your app's Bible list.
+      </div>`;
+  } finally {
+    btn.disabled = false;
   }
 }
 
 // ── DAILY VERSE ─────────────────────────────────────────────────
 const DAILY_VERSES = [
   { text: "I can do all things through Christ who strengthens me.", ref: "Philippians 4:13", version: "NKJV" },
-  { text: "The Lord is my shepherd; I shall not want.", ref: "Psalm 23:1", version: "KJV" },
+  { text: "The Lord is my shepherd; I shall not want.", ref: "Psalm 23:1", version: "NKJV" },
   { text: "Trust in the Lord with all your heart and lean not on your own understanding.", ref: "Proverbs 3:5", version: "NIV" },
   { text: "For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life.", ref: "John 3:16", version: "NIV" },
   { text: "Be strong and courageous. Do not be afraid; do not be discouraged, for the Lord your God will be with you wherever you go.", ref: "Joshua 1:9", version: "NIV" },
@@ -540,8 +548,8 @@ const DAILY_VERSES = [
   { text: "And we know that in all things God works for the good of those who love him.", ref: "Romans 8:28", version: "NIV" },
   { text: "But those who hope in the Lord will renew their strength. They will soar on wings like eagles.", ref: "Isaiah 40:31", version: "NIV" },
   { text: "Do not be anxious about anything, but in every situation, by prayer and petition, with thanksgiving, present your requests to God.", ref: "Philippians 4:6", version: "NIV" },
-  { text: "The steadfast love of the Lord never ceases; his mercies never come to an end; they are new every morning.", ref: "Lamentations 3:22–23", version: "ESV" },
-  { text: "Delight yourself in the Lord, and he will give you the desires of your heart.", ref: "Psalm 37:4", version: "ESV" },
+  { text: "The steadfast love of the Lord never ceases; his mercies never come to an end; they are new every morning.", ref: "Lamentations 3:22–23", version: "NLT" },
+  { text: "Delight yourself in the Lord, and he will give you the desires of your heart.", ref: "Psalm 37:4", version: "NLT" },
   { text: "I am the way and the truth and the life. No one comes to the Father except through me.", ref: "John 14:6", version: "NIV" },
   { text: "Even though I walk through the darkest valley, I will fear no evil, for you are with me.", ref: "Psalm 23:4", version: "NIV" },
 ];
@@ -568,7 +576,6 @@ const PROMPTS = [
 ];
 
 let currentPromptIndex = -1;
-
 function loadNewPrompt() {
   let idx;
   do { idx = Math.floor(Math.random() * PROMPTS.length); } while (idx === currentPromptIndex);
@@ -580,9 +587,7 @@ function loadNewPrompt() {
 }
 
 // ── WORD COUNT ──────────────────────────────────────────────────
-function wordCount(str) {
-  return str.trim() ? str.trim().split(/\s+/).length : 0;
-}
+function wordCount(str) { return str.trim() ? str.trim().split(/\s+/).length : 0; }
 document.getElementById('guided-textarea').addEventListener('input', function() {
   document.getElementById('guided-word-count').textContent = wordCount(this.value) + ' words';
 });
@@ -590,21 +595,17 @@ document.getElementById('free-textarea').addEventListener('input', function() {
   document.getElementById('free-word-count').textContent = wordCount(this.value) + ' words';
 });
 
-// ── SUPABASE JOURNAL CRUD ───────────────────────────────────────
+// ── JOURNAL CRUD ────────────────────────────────────────────────
 async function saveGuidedEntry() {
   const text = document.getElementById('guided-textarea').value.trim();
   if (!text) return;
   const btn = document.getElementById('guided-save-btn');
   btn.disabled = true;
-
   const p = PROMPTS[currentPromptIndex];
   const { error } = await db.from('journal_entries').insert({
-    type: 'guided',
-    entry_date: new Date().toISOString(),
-    text,
+    type: 'guided', entry_date: new Date().toISOString(), text,
     prompt: p ? { verse: p.verse, ref: p.ref, question: p.question } : null
   });
-
   btn.disabled = false;
   if (error) { alert('Error saving: ' + error.message); return; }
   document.getElementById('guided-textarea').value = '';
@@ -618,14 +619,9 @@ async function saveFreeEntry() {
   if (!text) return;
   const btn = document.getElementById('free-save-btn');
   btn.disabled = true;
-
   const { error } = await db.from('journal_entries').insert({
-    type: 'free',
-    entry_date: new Date().toISOString(),
-    text,
-    prompt: null
+    type: 'free', entry_date: new Date().toISOString(), text, prompt: null
   });
-
   btn.disabled = false;
   if (error) { alert('Error saving: ' + error.message); return; }
   document.getElementById('free-textarea').value = '';
@@ -637,23 +633,9 @@ async function saveFreeEntry() {
 async function renderEntries(type) {
   const container = document.getElementById(type + '-entries-list');
   container.innerHTML = '<p class="loading-entries">Loading entries...</p>';
-
-  const { data, error } = await db
-    .from('journal_entries')
-    .select('*')
-    .eq('type', type)
-    .order('entry_date', { ascending: false });
-
-  if (error) {
-    container.innerHTML = '<p class="no-entries">Could not load entries. Check your connection.</p>';
-    return;
-  }
-
-  if (!data || !data.length) {
-    container.innerHTML = '<p class="no-entries">No entries yet. Begin writing and save your first reflection.</p>';
-    return;
-  }
-
+  const { data, error } = await db.from('journal_entries').select('*').eq('type', type).order('entry_date', { ascending: false });
+  if (error) { container.innerHTML = '<p class="no-entries">Could not load entries. Check your connection.</p>'; return; }
+  if (!data || !data.length) { container.innerHTML = '<p class="no-entries">No entries yet. Begin writing and save your first reflection.</p>'; return; }
   container.innerHTML = data.map(e => `
     <div class="entry-item" onclick="openEntry(${e.id})">
       <p class="entry-date">${formatDate(e.entry_date)}</p>
@@ -670,42 +652,29 @@ function flashStatus(id) {
 }
 
 function formatDate(iso) {
-  return new Date(iso).toLocaleDateString('en-US', {
-    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
-    hour: 'numeric', minute: '2-digit'
-  });
+  return new Date(iso).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 }
 
 // ── MODAL ───────────────────────────────────────────────────────
-let activeModalId = null;
-let activeModalType = null;
+let activeModalId = null, activeModalType = null;
 
 async function openEntry(id) {
   const { data, error } = await db.from('journal_entries').select('*').eq('id', id).single();
   if (error || !data) return;
-
-  activeModalId = id;
-  activeModalType = data.type;
-
-  document.getElementById('modal-date').textContent =
-    formatDate(data.entry_date) + (data.type === 'guided' ? ' · Guided Reflection' : ' · Free Write');
-
+  activeModalId = id; activeModalType = data.type;
+  document.getElementById('modal-date').textContent = formatDate(data.entry_date) + (data.type === 'guided' ? ' · Guided Reflection' : ' · Free Write');
   const promptSec = document.getElementById('modal-prompt-section');
   if (data.prompt) {
     promptSec.style.display = 'block';
     promptSec.innerHTML = `<em>${data.prompt.verse}</em> — ${data.prompt.ref}<br><br><strong>Prompt:</strong> ${data.prompt.question}`;
-  } else {
-    promptSec.style.display = 'none';
-  }
-
+  } else { promptSec.style.display = 'none'; }
   document.getElementById('modal-content').textContent = data.text;
   document.getElementById('entry-modal').classList.add('open');
 }
 
 function closeModal() {
   document.getElementById('entry-modal').classList.remove('open');
-  activeModalId = null;
-  activeModalType = null;
+  activeModalId = null; activeModalType = null;
 }
 
 async function deleteCurrentEntry() {
@@ -717,9 +686,7 @@ async function deleteCurrentEntry() {
   closeModal();
 }
 
-document.getElementById('entry-modal').addEventListener('click', function(e) {
-  if (e.target === this) closeModal();
-});
+document.getElementById('entry-modal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
 </script>
 </body>
 </html>
